@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Rocket Crash Game</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="game-container">
+    <h1>🚀 Rocket Crash Game</h1>
+
+    <div id="rocketArea">
+        <img src="https://i.imgur.com/9XnKxQK.png" id="rocket">
+    </div>
+
+    <div id="multiplier">1.00x</div>
+
+    <button id="startBtn">Старт</button>
+    <button id="cashoutBtn" disabled>Забрать</button>
+
+    <div id="result"></div>
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>
+body {
+    background: #111;
+    color: #fff;
+    text-align: center;
+    font-family: Arial;
+}
+
+.game-container {
+    margin-top: 40px;
+}
+
+#rocketArea {
+    width: 100%;
+    height: 300px;
+    position: relative;
+    overflow: hidden;
+}
+
+#rocket {
+    width: 60px;
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+#multiplier {
+    font-size: 40px;
+    margin: 20px 0;
+}
+
+button {
+    padding: 10px 20px;
+    margin: 10px;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+#result {
+    margin-top: 20px;
+    font-size: 24px;
+}
+let multiplier = 1.00;
+let crashed = false;
+let gameInterval;
+let crashPoint;
+const rocket = document.getElementById("rocket");
+const multiplierBox = document.getElementById("multiplier");
+const startBtn = document.getElementById("startBtn");
+const cashoutBtn = document.getElementById("cashoutBtn");
+const resultBox = document.getElementById("result");
+
+function startGame() {
+    multiplier = 1.00;
+    crashed = false;
+
+    resultBox.innerHTML = "";
+    multiplierBox.innerHTML = multiplier.toFixed(2) + "x";
+
+    rocket.style.bottom = "0px";
+
+    // случайный краш 1.00 - 10.00
+    crashPoint = (Math.random() * 9 + 1).toFixed(2);
+
+    startBtn.disabled = true;
+    cashoutBtn.disabled = false;
+
+    gameInterval = setInterval(() => {
+        if (crashed) return;
+
+        multiplier += 0.01;
+        multiplierBox.innerHTML = multiplier.toFixed(2) + "x";
+
+        rocket.style.bottom = (multiplier * 20) + "px";
+
+        if (multiplier >= crashPoint) {
+            crash();
+        }
+    }, 50);
+}
+
+function crash() {
+    crashed = true;
+    clearInterval(gameInterval);
+
+    multiplierBox.innerHTML = "💥 КРАШ!";
+    rocket.style.bottom = "0px";
+
+    cashoutBtn.disabled = true;
+    startBtn.disabled = false;
+
+    resultBox.innerHTML = ❌ Вы проиграли. Краш на ${crashPoint}x;
+}
+
+function cashout() {
+    if (!crashed) {
+        crashed = true;
+        clearInterval(gameInterval);
+
+        resultBox.innerHTML = ✅ Вы забрали: ${multiplier.toFixed(2)}x;
+
+        cashoutBtn.disabled = true;
+        startBtn.disabled = false;
+    }
+}
+
+startBtn.onclick = startGame;
+cashoutBtn.onclick = cashout;
